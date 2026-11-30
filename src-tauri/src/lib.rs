@@ -443,17 +443,24 @@ fn ai_agent_start(app: tauri::AppHandle, config: AiAgentConfig) -> Result<(), St
     let launcher_url = format!("http://127.0.0.1:{port}");
 
     // Resolve project root and agent script
-    let mut project_root = std::env::current_dir().map_err(|e| e.to_string())?;
+    let cwd = std::env::current_dir().map_err(|e| e.to_string())?;
+    let exe_dir = std::env::current_exe()
+        .ok()
+        .and_then(|p| p.parent().map(|d| d.to_path_buf()));
+    let mut project_root = cwd.clone();
     let mut agent_script = project_root.join("agent").join("agent_runner.mjs");
 
-    if !agent_script.exists() {
-        if let Some(parent) = project_root.parent() {
-            let alt = parent.join("agent").join("agent_runner.mjs");
-            if alt.exists() {
-                agent_script = alt;
-                project_root = parent.to_path_buf();
-            }
-        }
+    let found = cwd
+        .ancestors()
+        .chain(exe_dir.iter().flat_map(|d| d.ancestors()))
+        .find_map(|dir| {
+            let candidate = dir.join("agent").join("agent_runner.mjs");
+            candidate.exists().then(|| (dir.to_path_buf(), candidate))
+        });
+
+    if let Some((root, script)) = found {
+        project_root = root;
+        agent_script = script;
     }
 
     if !agent_script.exists() {

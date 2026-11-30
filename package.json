@@ -8,6 +8,7 @@
     "build:ui-kit": "npm --prefix ui-kit ci --no-audit --no-fund && npm --prefix ui-kit run build:lib",
     "prebuild": "npm run build:ui-kit",
     "build": "tsc && vite build",
+    "build:dev": "tauri build --debug --no-bundle -- -j 32",
     "preview": "vite preview",
     "tauri": "tauri",
     "check2fa": "node Testing/Check2faGit/run_batch_2fa.js",

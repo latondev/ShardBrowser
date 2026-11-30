@@ -15,7 +15,7 @@ export default defineConfig(async () => ({
   clearScreen: false,
   // 2. tauri expects a fixed port, fail if that port is not available
   server: {
-    port: 1420,
+    port: 2120,
     strictPort: true,
     // Bind the literal IPv4 loopback (not `false`, which lets Node resolve
     // `localhost` to `::1` on Windows and listen IPv6-only — then Tauri's
@@ -26,7 +26,7 @@ export default defineConfig(async () => ({
       ? {
           protocol: "ws",
           host,
-          port: 1421,
+          port: 2121,
         }
       : undefined,
     watch: {
